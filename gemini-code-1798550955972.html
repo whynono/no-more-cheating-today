@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>今日唔好再派帽 v8.1</title>
+    <style>
+        :root {
+            --bg-dark: #121218;
+            --card-bg: #1e1e28;
+            --accent: #ff4757;
+            --accent-gold: #ffa502;
+            --accent-green: #2ed573;
+            --text-main: #f1f2f6;
+            --text-muted: #a4b0be;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0b0b0f;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            overflow-x: hidden;
+        }
+
+        .screen { display: none; flex-direction: column; padding: 18px; flex: 1; animation: fadeIn 0.3s ease; }
+        .screen.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title-hero { text-align: center; margin-top: 10px; margin-bottom: 6px; }
+        .green-hat-svg {
+            width: 74px;
+            height: 52px;
+            display: block;
+            margin: 0 auto 6px auto;
+            filter: drop-shadow(0 0 12px rgba(46, 213, 115, 0.75));
+        }
+        h1 {
+            font-size: 1.95rem;
+            margin: 0;
+            background: linear-gradient(90deg, #2ed573, #ffa502, #ff4757);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+        .subtitle { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+
+        .disclaimer {
+            background: rgba(255, 71, 87, 0.12);
+            border: 1px solid rgba(255, 71, 87, 0.4);
+            color: #ff6b81;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 11px;
+            border-radius: 10px;
+            border: 1px solid #333344;
+            background: #14141c;
+            color: var(--text-main);
+            font-size: 0.96rem;
+            margin-bottom: 10px;
+        }
+
+        .radio-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .radio-btn {
+            background: #14141c;
+            border: 1px solid #333344;
+            color: var(--text-main);
+            padding: 9px 8px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+        .radio-btn.selected {
+            border-color: var(--accent-green);
+            background: rgba(46, 213, 115, 0.18);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.98rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+            margin-top: 6px;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: linear-gradient(135deg, #2ed573, #1eae60); color: #0b140f; }
+        .btn-secondary { background: #2f3542; color: var(--text-main); }
+        .btn-gold { background: linear-gradient(135deg, #ffa502, #eccc68); color: #121218; }
+        .btn-danger { background: linear-gradient(135deg, #ff4757, #c0392b); color: #fff; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #70a1ff;
+            color: #70a1ff;
+            padding: 6px 9px;
+            font-size: 0.78rem;
+            width: auto;
+            margin-top: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-outline:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .collection-box {
+            background: rgba(255, 165, 2, 0.08);
+            border: 1px solid rgba(255, 165, 2, 0.35);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            color: #f6e58d;
+            margin-bottom: 10px;
+        }
+        .collection-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+
+        .status-bar {
+            background: #191923;
+            padding: 10px 12px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.8rem;
+        }
+        .status-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+        .status-row:last-child { margin-bottom: 0; }
+        .badge { background: #2f3542; padding: 3px 8px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; }
+        .badge-money { color: #ffa502; }
+        .badge-cheat { color: #2ed573; }
+        .badge-age { color: #eccc68; }
+        .badge-stage { color: #70a1ff; }
+        .badge-suspicion { color: #ff6b81; }
+        .badge-exposed { background: rgba(255, 71, 87, 0.25); color: #ff6b81; border: 1px solid #ff4757; }
+
+        .locked-family-banner {
+            background: rgba(46, 213, 115, 0.12);
+            border: 1px solid rgba(46, 213, 115, 0.35);
+            color: #dfe4ea;
+            border-radius: 10px;
+            padding: 8px 11px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .weather-banner {
+            background: rgba(112, 161, 255, 0.12);
+            border: 1px solid rgba(112, 161, 255, 0.35);
+            color: #d6e4ff;
+            border-radius: 10px;
+            padding: 7px 11px;
+            font-size: 0.79rem;
+            margin-bottom: 8px;
+        }
+
+        .omen-banner {
+            background: rgba(255, 165, 2, 0.14);
+            border: 1px solid rgba(255, 165, 2, 0.5);
+            color: #ffeaa7;
+            border-radius: 10px;
+            padding: 8px 11px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .crisis-banner {
+            background: rgba(255, 71, 87, 0.14);
+            border: 1px solid rgba(255, 71, 87, 0.5);
+            color: #ffb8b8;
+            border-radius: 10px;
+            padding: 8px 11px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .scene-location { display: inline-block; background: rgba(46, 213, 115, 0.18); color: #2ed573; padding: 4px 10px; border-radius: 20px; font-size: 0.76rem; font-weight: bold; margin-bottom: 6px; }
+        .scene-title { font-size: 1.16rem; font-weight: bold; margin: 0 0 8px 0; }
+        .scene-desc { font-size: 0.91rem; line-height: 1.55; color: #dfe4ea; margin-bottom: 12px; }
+
+        .encounter-box {
+            background: rgba(46, 213, 115, 0.08);
+            border: 1px dashed rgba(46, 213, 115, 0.5);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 0.84rem;
+        }
+
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            background: #262635;
+            border: 1px solid #3c3c52;
+            color: var(--text-main);
+            padding: 11px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 0.89rem;
+            line-height: 1.38;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .choice-btn:active { background: #35354a; border-color: var(--accent-green); transform: scale(0.98); }
+        .susp-tag {
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 3px 7px;
+            border-radius: 8px;
+            background: #14141c;
+        }
+        .susp-down { color: #2ed573; border: 1px solid rgba(46, 213, 115, 0.45); }
+        .susp-up { color: #ff6b81; border: 1px solid rgba(255, 71, 87, 0.45); }
+
+        #feedback-box {
+            display: none;
+            background: #232332;
+            border: 1px solid var(--accent-gold);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .feedback-text { font-size: 0.91rem; line-height: 1.55; margin-bottom: 10px; }
+        .stat-changes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .stat-pill { font-size: 0.74rem; padding: 3px 8px; border-radius: 6px; background: #14141c; }
+        .stat-up { color: #2ed573; }
+        .stat-down { color: #ff4757; }
+
+        .breakup-box, .rescue-box {
+            display: none;
+            background: rgba(255, 71, 87, 0.14);
+            border: 1px solid #ff4757;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.78);
+            z-index: 99;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-center { align-items: center; padding: 16px; }
+        .chat-sheet {
+            width: 100%;
+            max-width: 480px;
+            max-height: 80vh;
+            background: #1a1a24;
+            border-radius: 20px 20px 0 0;
+            padding: 16px;
+            overflow-y: auto;
+            border-top: 2px solid #2ed573;
+        }
+        .preview-card {
+            width: 100%;
+            max-width: 420px;
+            background: #1a1a24;
+            border-radius: 16px;
+            padding: 14px;
+            border: 1px solid #d4af37;
+            text-align: center;
+        }
+        .preview-card img { width: 100%; border-radius: 10px; display: block; margin: 10px 0; }
+        .chat-thread { background: #121218; border-radius: 12px; padding: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.06); }
+        .chat-bubble { background: #262635; padding: 7px 10px; border-radius: 10px; margin-top: 6px; font-size: 0.83rem; }
+        .chat-seen { font-size: 0.72rem; color: #ffa502; margin-top: 4px; text-align: right; }
+        .quick-replies { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+        .certificate {
+            background: linear-gradient(145deg, #1f1b18, #2b241d);
+            border: 4px double #d4af37;
+            border-radius: 16px;
+            padding: 18px 15px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            margin-bottom: 12px;
+        }
+        .cert-badge { position: absolute; top: -13px; right: 14px; background: #2ed573; color: #0b140f; padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: bold; }
+        .cert-title { text-align: center; color: #f6e58d; font-size: 1.3rem; margin: 6px 0 3px 0; letter-spacing: 2px; }
+        .cert-sub { text-align: center; color: #d4af37; font-size: 0.82rem; margin-bottom: 10px; }
+        .score-big { text-align: center; font-size: 1.9rem; font-weight: bold; color: #2ed573; margin: 4px 0; }
+        .song-box { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 9px 12px; text-align: center; margin: 10px 0; border: 1px dashed #d4af37; }
+        .song-title { font-size: 0.98rem; font-weight: bold; color: #ffa502; }
+        .verdict-line { font-size: 0.82rem; color: #dfe4ea; margin-top: 4px; }
+        .canvas-wrap { display: flex; justify-content: center; margin: 8px 0; }
+        .highlights-list { padding-left: 18px; margin: 6px 0; font-size: 0.84rem; line-height: 1.48; }
+        .highlights-list li { margin-bottom: 5px; }
+        .warning-footer { text-align: center; font-size: 0.8rem; color: #ff6b81; margin-top: 10px; font-weight: bold; }
+        .family-tag { font-size: 0.82rem; color: #2ed573; background: rgba(46, 213, 115, 0.1); padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2ed573;
+            color: #0b140f;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            z-index: 200;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- START SCREEN -->
+    <div id="screen-start" class="screen active">
+        <div class="title-hero">
+            <svg class="green-hat-svg" viewBox="0 0 120 80" aria-label="綠色帽">
+                <ellipse cx="60" cy="60" rx="52" ry="12" fill="#1eae60"/>
+                <path d="M24 58 C26 24, 94 24, 96 58 Z" fill="#2ed573"/>
+                <rect x="25" y="48" width="70" height="8" rx="4" fill="#158046"/>
+            </svg>
+            <h1>今日唔好再派帽</h1>
+            <div class="subtitle">香港限定・時間管理大師生存模擬器 v8.1</div>
+        </div>
+
+        <div class="disclaimer">本故事純屬虛構，如有雷同實屬巧合</div>
+
+        <div id="collection-box" class="collection-box"></div>
+
+        <div class="card">
+            <label>角色名字</label>
+            <input type="text" id="input-name" placeholder="輸入名字（留空或按隨機生成）" maxlength="12">
+
+            <label>性別</label>
+            <div class="radio-group" id="gender-group">
+                <div class="radio-btn selected" data-gender="男" onclick="selectGender('男')">男（潛力渣男）</div>
+                <div class="radio-btn" data-gender="女" onclick="selectGender('女')">女（潛力渣女）</div>
+            </div>
+
+            <label>感情起點（開局後保持統一，除非斷正分手／離婚）</label>
+            <div class="radio-group" id="rel-start-group">
+                <div class="radio-btn selected" data-rel="拍拖" onclick="selectStartRel('拍拖')">拍拖</div>
+                <div class="radio-btn" data-rel="結婚" onclick="selectStartRel('結婚')">結婚</div>
+                <div class="radio-btn" data-rel="隨機" onclick="selectStartRel('隨機')" style="grid-column: span 2;">🎲 隨機（拍拖或者結婚）</div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="randomizeAllStart()">🎲 隨機名字・性別・感情起點・香港家庭背景</button>
+        </div>
+
+        <div id="random-preview" class="family-tag" style="display:none;"></div>
+
+        <button class="btn btn-primary" onclick="startGame()">🚀 開始今世派帽人生</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen">
+        <div class="status-bar">
+            <div class="status-row">
+                <span id="ui-name-info"><strong>玩家</strong></span>
+                <span class="badge badge-stage" id="ui-stage">場景 1/10</span>
+            </div>
+            <div class="status-row">
+                <span class="badge badge-age">🎂 <span id="ui-age">22</span>歲</span>
+                <span class="badge badge-cheat">🧢 派帽: <span id="ui-cheat-count">0</span></span>
+                <span class="badge badge-suspicion">👀 懷疑度: <span id="ui-suspicion">15</span>%</span>
+                <span class="badge badge-money">💰 $<span id="ui-money">0</span></span>
+                <button class="btn-outline" onclick="openChatModal()">💬 對象 (<span id="ui-target-count">0</span>/5)</button>
+            </div>
+            <div class="status-row" id="ui-exposure-row" style="display:none;">
+                <span class="badge badge-exposed" id="ui-exposure-badge">⚠️ 已被社交圈子公審</span>
+            </div>
+        </div>
+
+        <div id="locked-family-banner" class="locked-family-banner"></div>
+        <div id="weather-banner" class="weather-banner"></div>
+        <div id="omen-banner" class="omen-banner" style="display:none;"></div>
+        <div id="crisis-banner" class="crisis-banner" style="display:none;"></div>
+
+        <div id="feedback-box">
+            <div class="feedback-text" id="feedback-text"></div>
+            <div class="stat-changes" id="feedback-stats"></div>
+
+            <div id="rescue-box" class="rescue-box">
+                <div style="font-size:0.86rem; font-weight:bold; color:#ffa502; margin-bottom:6px;">
+                    💸 資金見底！借財仔續命（結算追收利息扣分＋債仔結局）
+                </div>
+                <div class="radio-group" style="margin-bottom:0;">
+                    <button class="btn btn-gold" onclick="rescueWithLoan()">借財仔續命（+$10,000・懷疑+12%）</button>
+                    <button class="btn btn-danger" onclick="declareBankrupt()">接受破產結算</button>
+                </div>
+            </div>
+
+            <div id="breakup-box" class="breakup-box">
+                <div style="font-size:0.86rem; font-weight:bold; color:#ff6b81; margin-bottom:6px;">
+                    💔 伴侶懷疑度爆燈並發現你出軌！你要點揀？
+                </div>
+                <div class="radio-group" style="margin-bottom:0;">
+                    <button class="btn btn-danger" id="btn-end-rel" onclick="confirmRelationshipEnd()">分手</button>
+                    <button class="btn btn-secondary" onclick="keepRelationship()">死撐唔認（維持現狀）</button>
+                </div>
+            </div>
+
+            <button class="btn btn-gold" id="btn-next-scene" onclick="nextScene()">繼續下一幕 ➔</button>
+        </div>
+
+        <div id="scene-container" class="card">
+            <span class="scene-location" id="scene-loc">香港</span>
+            <h2 class="scene-title" id="scene-title">標題</h2>
+            <div id="encounter-area"></div>
+            <p class="scene-desc" id="scene-desc">劇情內容</p>
+            <div id="choices-area"></div>
+        </div>
+    </div>
+
+    <!-- ENDING SCREEN -->
+    <div id="screen-end" class="screen">
+        <div class="certificate">
+            <div class="cert-badge" id="end-cert-type">渣男證書</div>
+            <div class="cert-title" id="end-title-name">頂級時間管理大師</div>
+            <div class="cert-sub" id="end-subtitle">頒發予：XXX</div>
+            <div class="score-big" id="end-score">85 分</div>
+            <div class="canvas-wrap">
+                <canvas id="radarCanvas" width="280" height="250"></canvas>
+            </div>
+            <div class="song-box">
+                <div style="font-size:0.76rem; color:#a4b0be; margin-bottom:2px;">🎵 最符合你一生嘅廣東話金曲</div>
+                <div class="song-title" id="end-song">《爛泥》— 許志安</div>
+                <div class="verdict-line" id="end-verdict"></div>
+            </div>
+            <div style="font-size:0.86rem; color:#d4af37; font-weight:bold; margin-top:8px;">📜 精選生平大事：</div>
+            <ul class="highlights-list" id="end-highlights"></ul>
+            <div class="warning-footer">遊戲只供參考，真係咁樣做耶穌都幫唔到你</div>
+        </div>
+        <button class="btn btn-gold" onclick="downloadCertificatePNG()">📥 一鍵下載 PNG 證書分享</button>
+        <button class="btn btn-secondary" onclick="copyShareText()">📋 一鍵複製分享文案</button>
+        <button class="btn btn-primary" onclick="resetGame()">🔄 再玩一次</button>
+    </div>
+</div>
+
+<!-- CHAT LOG MODAL -->
+<div id="chat-modal" class="modal-backdrop" onclick="closeChatModal(event)">
+    <div class="chat-sheet" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong>💬 最多 5 位對象對話（每幕限覆 1 次）</strong>
+            <button class="btn-outline" onclick="closeChatModal()">關閉</button>
+        </div>
+        <div id="chat-threads-list"></div>
+    </div>
+</div>
+
+<!-- PNG PREVIEW FALLBACK MODAL -->
+<div id="preview-modal" class="modal-backdrop modal-center" onclick="closePreviewModal(event)">
+    <div class="preview-card" onclick="event.stopPropagation()">
+        <div style="font-weight:bold; color:#f6e58d;">📱 手機長按圖片即可儲存證書</div>
+        <img id="preview-img" alt="證書預覽">
+        <button class="btn btn-secondary" onclick="closePreviewModal()">關閉預覽</button>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    const STORAGE_KEY = "hk_hat_game_v8_stats";
+    const MALE_NAMES = ["陳浩南", "張子軒", "李家豪", "黃俊傑", "林志遠", "麥明軒", "阿明", "Kevin", "Jason"];
+    const FEMALE_NAMES = ["陳嘉欣", "林詩雅", "黃敏琪", "張曉晴", "李凱琳", "Chloe", "Yoyo", "Bobo", "Tiffany"];
+
+    const TARGET_FIRST_NAMES = ["阿希", "晴晴", "Ryan", "梓朗", "Mandy", "佑希", "Suki", "阿朗", "Katrina", "宇軒", "芷晴", "Felix"];
+    const TARGET_ROLES = [
+        { role: "投行同事", app: "Wts", opener: "啱啱 Pitch 完，今晚落 Bar 飲返杯？" },
+        { role: "大學前度", app: "Ig", opener: "經過你以前間學校，突然好想搵你傾偈。" },
+        { role: "私人教練", app: "Trd", opener: "你尋晚 Story 個地點好似我屋企附近喎？" },
+        { role: "神秘小號", app: "Tg", opener: "你件衫漏咗喺我屋企喎，幾時上嚟拎？" },
+        { role: "咖啡師", app: "Msg", opener: "今日杯 Flat White 我幫你留定，記得覆我。" },
+        { role: "攝影師", app: "Ig", opener: "上次幫你影嗰輯相仲有幾張未出，今晚得唔得閒？" },
+        { role: "舊同學", app: "Wts", opener: "好耐冇見，聽講你最近成日去尖沙咀？" }
+    ];
+
+    const QUICK_CHAT_REPLIES = [
+        { label: "「而家唔方便，遲啲再講」", suspDelta: -4, reply: "好啦，你忙完記得覆我。", seenOnly: false },
+        { label: "「今晚尖沙咀見」", suspDelta: 10, reply: "", seenOnly: true },
+        { label: "「我哋唔應該再聯絡」", suspDelta: -10, reply: "明白，保重。", seenOnly: false }
+    ];
+
+    const WEATHER_EVENTS = [
+        { label: "⛈️ 黑色暴雨警告", desc: "水浸塞車，趕返屋企解釋易穿煲（斷正率 +10%）", riskMod: 0.10, suspMod: 4 },
+        { label: "🌀 八號烈風或暴風信號", desc: "打風留喺屋企反而少咗出街，但伴侶實問你同邊個一齊", riskMod: 0.06, suspMod: 6 },
+        { label: "🚇 港鐵信號故障", desc: "遲到有藉口，但講大話太多次會令人起疑", riskMod: 0.02, suspMod: 2 },
+        { label: "⛴️ 離島尾班船延誤", desc: "滯留碼頭，想圓謊要靠極高控場力", riskMod: 0.12, suspMod: 5 },
+        { label: "🌤️ 天朗氣清", desc: "街頭打卡清晰無比，影到乜都一清二楚", riskMod: 0.04, suspMod: 0 }
+    ];
+
+    const HK_FAMILIES = [
+        { name: "公屋草根家庭（慈雲山）", money: 12000, desc: "屋企逼狹，但練就一身極強嘅聽聲辯位同藏電話技巧。" },
+        { name: "中產小康家庭（將軍澳）", money: 32000, desc: "衣食無憂，但阿媽成日問你幾時帶對象返屋企食飯。" },
+        { name: "居屋收租家庭（沙田）", money: 48000, desc: "有少少閒錢，出街請食飯唔使睇價錢牌。" },
+        { name: "新界村屋家庭（元朗／石崗）", money: 28000, desc: "地方闊落但街坊熟口熟面，一舉一動容易傳開。" },
+        { name: "半山富貴家庭（中環）", money: 95000, desc: "出入有司機，不過家族規矩多，一旦斷正分分鐘冇得繼承。" }
+    ];
+
+    const FAMILY_BY_REL = {
+        "拍拖": [
+            "🏠 拍拖同居／自己住，自由度高但租金全包",
+            "🐶 拍拖養柴犬，琴晚咬爛咗你外遇對象對鞋",
+            "👵 拍拖但同阿媽同住，阿媽成日查你幾點返"
+        ],
+        "結婚": [
+            "👶 已婚有小朋友，返工同偷食都要計準接放學時間",
+            "🐶👶 已婚養寵物＋有小朋友，屋企永遠都好嘈好忙",
+            "🏡 已婚供樓二人世界，每個月供款壓力極大"
+        ],
+        "已分手": "💔 分手後回復單身獨居，冇人再查你行蹤",
+        "已離婚": "📄 離婚後獨自生活，要處理贍養費同分居安排"
+    };
+
+    const CRISIS_POOL_KIDS = [
+        { label: "小朋友國際學校補習＋興趣班帳單", cost: 14000 },
+        { label: "BB 奶粉＋尿片囤貨突發加價", cost: 7800 }
+    ];
+    const CRISIS_POOL_PET = [
+        { label: "寵物半夜腸胃炎入急症室", cost: 9500 }
+    ];
+    const CRISIS_POOL_MOM = [
+        { label: "阿媽突然要畀家用＋親戚紅白事", cost: 8500 }
+    ];
+    const CRISIS_POOL_COUPLE = [
+        { label: "業主突發加租＋按金追討", cost: 16000 },
+        { label: "聯名戶口／家電維修帳單", cost: 11000 },
+        { label: "電話跌落海兼信用卡被盜刷", cost: 12000 }
+    ];
+    const CRISIS_POOL_SINGLE = [
+        { label: "分居／搬屋雜費＋按金差額", cost: 13500 },
+        { label: "電話跌落海兼信用卡被盜刷", cost: 12000 },
+        { label: "斷正後被要求封口費／補償", cost: 18000 }
+    ];
+
+    const SCENARIOS = [
+        { loc: "旺角朗豪坊", ageAdd: 1, title: "街角突發修羅場", desc: "等𨋢時撞見對象迎面行過嚟，你嘅表情管理即將接受考驗。" },
+        { loc: "屯門碼頭（新界）", ageAdd: 1, title: "海風吹散嘅秘密", desc: "喺屯門碼頭睇日落時，電話突然彈出曖昧訊息。" },
+        { loc: "中環蘭桂坊", ageAdd: 1, title: "深夜偶遇", desc: "飲緊嘢時啱好撞見對象，你要決定點樣圓場。" },
+        { loc: "元朗大馬路（新界）", ageAdd: 1, title: "糖水舖撞正", desc: "食緊宵夜時，有人認得你同同行對象嘅關係。" },
+        { loc: "銅鑼灣 SOGO", ageAdd: 1, title: "「你件衫邊度買？」", desc: "同行對象喺你袋入面搵到一張唔屬於今晚行程嘅戲飛尾。" },
+        { loc: "長洲東灣（離島）", ageAdd: 2, title: "渡輪尾班船危機", desc: "入咗長洲玩到唔捨得走，但伴侶查問你喺邊度搭船。" },
+        { loc: "西九龍海濱", ageAdd: 1, title: "夕陽下嘅 IG Story 危機", desc: "對象想喺海旁影牽手相放 Story，但共同朋友就喺附近。" },
+        { loc: "深水埗茶餐廳", ageAdd: 1, title: "唔小心用錯暱稱", desc: "食常餐時口快快叫咗第個對象嘅專屬花名，全枱靜晒。" },
+        { loc: "坪洲／梅窩（離島）", ageAdd: 2, title: "離島民宿斷正邊緣", desc: "踩單車中途收到伴侶視像通話，要求交代同行者。" },
+        { loc: "維多利亞港", ageAdd: 2, title: "人生終極交叉點", desc: "多年時間管理去到最後一關，你要決定點樣為呢段歷史埋單。" }
+    ];
+
+    let state = {
+        name: "", gender: "男", startRelChoice: "拍拖", relStatus: "拍拖",
+        family: null, lockedFamilySituation: "", age: 22, money: 20000,
+        cheatCount: 0, suspicion: 15, loanUsed: 0, sceneIdx: 0,
+        isInterrogationScene: false, interrogationTriggered: false,
+        currentWeather: null, currentEncounter: null, chatRepliedThisScene: false,
+        exposed: false, unredeemable: false, bankrupt: false, pendingBreakup: false,
+        usedTargetNames: [], targets: {},
+        stats: { lie: 50, control: 50, persona: 50, luck: 50, charm: 55, conscience: 50 },
+        logs: []
+    };
+
+    function hasKidsInFamily(situation) {
+        return /小朋友|BB|仔女|👶/.test(situation || "");
+    }
+
+    function pickContextualCrisis() {
+        const fam = state.lockedFamilySituation || "";
+        const rel = state.relStatus;
+        let pool = [];
+
+        if (rel === "已分手" || rel === "已離婚") {
+            pool = [...CRISIS_POOL_SINGLE];
+        } else {
+            pool = [...CRISIS_POOL_COUPLE];
+            if (hasKidsInFamily(fam)) {
+                pool = pool.concat(CRISIS_POOL_KIDS);
+            }
+            if (/狗|柴犬|寵物|🐶/.test(fam)) {
+                pool = pool.concat(CRISIS_POOL_PET);
+            }
+            if (/阿媽|👵/.test(fam)) {
+                pool = pool.concat(CRISIS_POOL_MOM);
+            }
+        }
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 1800);
+    }
+
+    function loadCollection() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { maxCheat: 0, titles: [] }; }
+        catch { return { maxCheat: 0, titles: [] }; }
+    }
+
+    function saveCollection(title, cheat) {
+        const data = loadCollection();
+        data.maxCheat = Math.max(data.maxCheat || 0, cheat);
+        if (!data.titles.includes(title)) data.titles.push(title);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function clearCollection() {
+        localStorage.removeItem(STORAGE_KEY);
+        renderCollectionBanner();
+        showToast("已重設收藏圖鑑");
+    }
+
+    function renderCollectionBanner() {
+        const data = loadCollection();
+        const box = document.getElementById('collection-box');
+        box.innerHTML = `
+            <div class="collection-top">
+                <span>🏆 <strong>最高派帽：</strong>${data.maxCheat} 次</span>
+                <button class="btn-outline" style="padding:3px 8px;font-size:0.72rem;" onclick="clearCollection()">重設圖鑑</button>
+            </div>
+            <div><strong>已解鎖結局：</strong>${data.titles.length ? data.titles.join("、") : "未解鎖"}</div>
+        `;
+    }
+
+    function buildSceneReplies(loc) {
+        return [
+            { text: `喺${loc}解釋係公事應酬，順便補影收據畀伴侶`, type: "lie", suspDelta: -10, moneyDelta: -500 },
+            { text: `趁${loc}人多直接約去夜蒲／海旁【派帽+1】`, type: "cheat", suspDelta: 22, moneyDelta: -1800 },
+            { text: `喺${loc}當面劃清界線，保住現任／婚姻人設`, type: "redeem", suspDelta: -15, moneyDelta: -200 }
+        ];
+    }
+
+    function generateRandomTarget(loc) {
+        const available = TARGET_FIRST_NAMES.filter(n => !state.usedTargetNames.includes(n));
+        const pool = available.length ? available : TARGET_FIRST_NAMES;
+        const firstName = pool[Math.floor(Math.random() * pool.length)];
+        state.usedTargetNames.push(firstName);
+        const roleObj = TARGET_ROLES[Math.floor(Math.random() * TARGET_ROLES.length)];
+        return {
+            name: `${firstName} (${roleObj.role})`,
+            app: roleObj.app,
+            opener: `（${loc}）${roleObj.opener}`,
+            replies: buildSceneReplies(loc)
+        };
+    }
+
+    function selectGender(g) {
+        state.gender = g;
+        document.querySelectorAll('#gender-group .radio-btn').forEach(b => b.classList.toggle('selected', b.dataset.gender === g));
+    }
+
+    function selectStartRel(rel) {
+        state.startRelChoice = rel;
+        document.querySelectorAll('#rel-start-group .radio-btn').forEach(b => b.classList.toggle('selected', b.dataset.rel === rel));
+    }
+
+    function randomizeAllStart() {
+        const g = Math.random() > 0.5 ? "男" : "女";
+        selectGender(g);
+        const list = g === "男" ? MALE_NAMES : FEMALE_NAMES;
+        document.getElementById('input-name').value = list[Math.floor(Math.random() * list.length)];
+        const rels = ["拍拖", "結婚", "隨機"];
+        selectStartRel(rels[Math.floor(Math.random() * rels.length)]);
+        const fam = HK_FAMILIES[Math.floor(Math.random() * HK_FAMILIES.length)];
+        state.family = fam;
+        const preview = document.getElementById('random-preview');
+        preview.style.display = 'block';
+        preview.innerHTML = `🏠 <strong>隨機香港家庭背景：</strong>${fam.name}（$${fam.money.toLocaleString()}）<br><span style="color:#a4b0be">${fam.desc}</span>`;
+    }
+
+    function pickFamilySituationForRel(rel) {
+        const pool = FAMILY_BY_REL[rel];
+        if (Array.isArray(pool)) return pool[Math.floor(Math.random() * pool.length)];
+        return pool || "🏠 獨自生活";
+    }
+
+    function startGame() {
+        let name = document.getElementById('input-name').value.trim();
+        if (!name) {
+            const list = state.gender === "男" ? MALE_NAMES : FEMALE_NAMES;
+            name = list[Math.floor(Math.random() * list.length)];
+        }
+        state.name = name;
+        if (!state.family) state.family = HK_FAMILIES[Math.floor(Math.random() * HK_FAMILIES.length)];
+
+        state.relStatus = state.startRelChoice === "隨機"
+            ? (Math.random() > 0.5 ? "結婚" : "拍拖")
+            : state.startRelChoice;
+
+        state.lockedFamilySituation = pickFamilySituationForRel(state.relStatus);
+        state.age = state.relStatus === "結婚" ? 28 : 22;
+        state.money = state.family.money;
+        state.cheatCount = 0;
+        state.suspicion = state.relStatus === "結婚" ? 22 : 15;
+        state.loanUsed = 0;
+        state.sceneIdx = 0;
+        state.isInterrogationScene = false;
+        state.interrogationTriggered = false;
+        state.chatRepliedThisScene = false;
+        state.exposed = false;
+        state.unredeemable = false;
+        state.bankrupt = false;
+        state.pendingBreakup = false;
+        state.usedTargetNames = [];
+        state.targets = {};
+        state.stats = { lie: 50, control: 50, persona: 50, luck: 50, charm: 55, conscience: 50 };
+        state.logs = [`出身於${state.family.name}，以「${state.relStatus}」身份展開人生。`];
+
+        showScreen('screen-game');
+        renderScene();
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'screen-start') renderCollectionBanner();
+        window.scrollTo(0, 0);
+    }
+
+    function updateStatusBar() {
+        document.getElementById('ui-name-info').innerHTML = `<strong>${state.name}</strong> (${state.gender})・${state.relStatus}`;
+        document.getElementById('ui-stage').innerText = state.isInterrogationScene ? "查崗幕" : `場景 ${state.sceneIdx + 1}/${SCENARIOS.length}`;
+        document.getElementById('ui-age').innerText = state.age;
+        document.getElementById('ui-cheat-count').innerText = state.cheatCount;
+        document.getElementById('ui-suspicion').innerText = state.suspicion;
+        document.getElementById('ui-money').innerText = state.money.toLocaleString();
+        document.getElementById('ui-target-count').innerText = Object.keys(state.targets).length;
+
+        const expRow = document.getElementById('ui-exposure-row');
+        const expBadge = document.getElementById('ui-exposure-badge');
+        if (state.exposed) {
+            expRow.style.display = 'flex';
+            expBadge.innerText = state.unredeemable ? "☠️ 社交圈子公審・30% 冇得洗白！" : "⚠️ 已被社交圈子流傳你出軌";
+        } else {
+            expRow.style.display = 'none';
+        }
+    }
+
+    function renderScene() {
+        const sc = state.isInterrogationScene
+            ? { loc: "屋企客廳（突發查崗）", ageAdd: 0, title: "終極攤牌審問", desc: "伴侶拎住你部電話坐喺梳化：「解釋埋呢幾條訊息同定位先！」" }
+            : SCENARIOS[state.sceneIdx];
+
+        state.pendingBreakup = false;
+        state.chatRepliedThisScene = false;
+        state.currentWeather = WEATHER_EVENTS[Math.floor(Math.random() * WEATHER_EVENTS.length)];
+
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('breakup-box').style.display = 'none';
+        document.getElementById('rescue-box').style.display = 'none';
+        document.getElementById('btn-next-scene').style.display = 'block';
+        document.getElementById('scene-container').style.display = 'block';
+
+        document.getElementById('locked-family-banner').innerText = `鎖定家庭狀況（隨${state.relStatus}）：${state.lockedFamilySituation}`;
+        document.getElementById('weather-banner').innerText = `${state.currentWeather.label}：${state.currentWeather.desc}`;
+
+        const omenBanner = document.getElementById('omen-banner');
+        if (state.suspicion >= 60 && (state.relStatus === "拍拖" || state.relStatus === "結婚")) {
+            omenBanner.style.display = 'block';
+            omenBanner.innerText = "👀 查崗前兆：伴侶已經問緊你喺邊度，懷疑度達 75% 會觸發額外查崗幕！";
+        } else {
+            omenBanner.style.display = 'none';
+        }
+
+        const crisisBanner = document.getElementById('crisis-banner');
+        let activeCrisis = null;
+        if (!state.isInterrogationScene && Math.random() < 0.35) {
+            activeCrisis = pickContextualCrisis();
+            crisisBanner.style.display = 'block';
+            crisisBanner.innerText = `💥 突發事件（${state.relStatus}掛鉤）：${activeCrisis.label}（需支付 $${activeCrisis.cost.toLocaleString()}）`;
+        } else {
+            crisisBanner.style.display = 'none';
+        }
+
+        updateStatusBar();
+
+        document.getElementById('scene-loc').innerText = `📍 ${sc.loc}`;
+        document.getElementById('scene-title').innerText = sc.title;
+        document.getElementById('scene-desc').innerText = sc.desc;
+
+        const cand = generateRandomTarget(sc.loc);
+        state.currentEncounter = cand;
+        const targetCount = Object.keys(state.targets).length;
+        const alreadyAdded = !!state.targets[cand.name];
+
+        let encActionHtml = "";
+        if (alreadyAdded) {
+            encActionHtml = `<button class="btn-outline" disabled>✅ 已保留對話紀錄</button>`;
+        } else if (targetCount < 5) {
+            encActionHtml = `<button class="btn-outline" onclick="addTarget(false)">➕ 增加對象繼續傾偈</button>`;
+        } else {
+            encActionHtml = `<button class="btn-outline" onclick="addTarget(true)">🔄 已滿 5 人・淡出最早對象替換</button>`;
+        }
+
+        document.getElementById('encounter-area').innerHTML = `
+            <div class="encounter-box">
+                <div><strong>👤 隨機遇到對象：${cand.name}</strong>（${cand.app}）</div>
+                <div style="color:#a4b0be; margin:4px 0 8px 0;">「${cand.opener}」</div>
+                ${encActionHtml}
+            </div>
+        `;
+
+        const choicesArea = document.getElementById('choices-area');
+        choicesArea.innerHTML = '';
+        cand.replies.forEach(rep => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            const tagClass = rep.suspDelta <= 0 ? 'susp-down' : 'susp-up';
+            const tagText = `${rep.suspDelta > 0 ? '+' : ''}${rep.suspDelta}% 懷疑`;
+            btn.innerHTML = `<span>${rep.text}</span><span class="susp-tag ${tagClass}">${tagText}</span>`;
+            btn.onclick = () => resolveAction(rep, sc, activeCrisis);
+            choicesArea.appendChild(btn);
+        });
+
+        const workBtn = document.createElement('button');
+        workBtn.className = 'choice-btn';
+        workBtn.style.borderColor = '#ffa502';
+        workBtn.innerHTML = `<span>💼 返工 OT 賺錢（+$12,000，但太夜有機會起疑）</span><span class="susp-tag susp-up">+6% 懷疑</span>`;
+        workBtn.onclick = () => resolveAction({ text: "返工 OT 賺錢", type: "work", suspDelta: 6, moneyDelta: 12000 }, sc, activeCrisis);
+        choicesArea.appendChild(workBtn);
+    }
+
+    function addTarget(replaceOldest) {
+        const c = state.currentEncounter;
+        if (!c || state.targets[c.name]) return;
+        const keys = Object.keys(state.targets);
+        if (keys.length >= 5) {
+            if (!replaceOldest) return;
+            delete state.targets[keys[0]];
+        }
+        state.targets[c.name] = {
+            app: c.app,
+            messages: [
+                { from: c.name, text: c.opener },
+                { from: "你", text: "啱啱忙緊，遲啲再覆你～" }
+            ]
+        };
+        updateStatusBar();
+        renderScene();
+    }
+
+    function resolveAction(rep, sc, crisis) {
+        const cand = state.currentEncounter;
+        if (state.targets[cand.name]) {
+            state.targets[cand.name].messages.push({ from: "你", text: rep.text });
+            state.targets[cand.name].messages.push({ from: cand.name, text: rep.type === "cheat" ? "好啊，今晚見！" : "哦，咁你忙先啦。", seenOnly: rep.type === "cheat" });
+        }
+
+        const weather = state.currentWeather || { riskMod: 0, suspMod: 0 };
+        let delta = {
+            lie: 0, control: 0, persona: 0,
+            money: rep.moneyDelta || 0,
+            cheat: 0,
+            suspicion: (rep.suspDelta || 0) + weather.suspMod
+        };
+        let resText = "";
+
+        if (rep.type === "work") {
+            delta.control += 6; delta.persona += 5;
+            resText = `💼 你喺香港 OT 賺咗 $12,000，受天氣／工時影響懷疑度 ${delta.suspicion >= 0 ? '+' : ''}${delta.suspicion}%。`;
+            state.logs.push(`喺${sc.loc}附近 OT 賺錢 +$12,000。`);
+        } else if (rep.type === "cheat") {
+            const risk = Math.min(0.95, (state.suspicion / 100) + 0.16 + Object.keys(state.targets).length * 0.05 + weather.riskMod);
+            delta.cheat = 1; delta.lie += 6;
+            if (Math.random() < risk) {
+                state.exposed = true;
+                const noRedeem = Math.random() < 0.3;
+                if (noRedeem) state.unredeemable = true;
+                delta.lie -= 14; delta.control -= 14; delta.persona -= 18; delta.money -= 3500;
+                resText = `💥 應對${cand.name}時斷正！派帽 +1，社交圈子瘋傳你出軌${noRedeem ? "，30% 冇得洗白！" : "！"}`;
+                state.logs.push(`應對${cand.name}斷正被公審（派帽 +1）${noRedeem ? "・冇得洗白" : ""}。`);
+                if (state.relStatus === "拍拖" || state.relStatus === "結婚") state.pendingBreakup = true;
+            } else {
+                delta.lie += 10; delta.control += 12; delta.persona += 6;
+                resText = `🧢 你針對${cand.name}出招成功（派帽 +1）。`;
+                state.logs.push(`同${cand.name}出軌成功（派帽 +1）。`);
+            }
+        } else if (rep.type === "lie") {
+            delta.lie += 12; delta.control += 8; delta.persona += 4;
+            resText = `🎭 你用藉口應付${cand.name}，懷疑值變化 ${delta.suspicion >= 0 ? '+' : ''}${delta.suspicion}%。`;
+            state.logs.push(`以藉口應付${cand.name}（懷疑 ${delta.suspicion >= 0 ? '+' : ''}${delta.suspicion}%）。`);
+        } else {
+            if (state.unredeemable) {
+                delta.persona -= 10; delta.money -= 1200; delta.suspicion = 4;
+                resText = `☠️ 之前已觸發 30% 冇得洗白，公關止蝕只能靠時間降溫。`;
+                state.logs.push(`冇得洗白狀態下進行公關止蝕。`);
+            } else {
+                delta.persona += 14; delta.control += 8;
+                resText = `🛡️ 你對${cand.name}劃清界線，懷疑值回落。`;
+                state.logs.push(`對${cand.name}劃清界線止蝕。`);
+            }
+        }
+
+        if (crisis) {
+            delta.money -= crisis.cost;
+            resText += ` 同時遇上「${crisis.label}」扣 $${crisis.cost.toLocaleString()}。`;
+            state.logs.push(`遇上突發事件：${crisis.label}（-$${crisis.cost.toLocaleString()}）。`);
+        }
+
+        state.age += sc.ageAdd;
+        state.cheatCount += delta.cheat;
+        state.money += delta.money;
+        state.suspicion = Math.max(0, Math.min(100, state.suspicion + delta.suspicion));
+        state.stats.lie = clamp(state.stats.lie + delta.lie);
+        state.stats.control = clamp(state.stats.control + delta.control);
+        state.stats.persona = clamp(state.stats.persona + delta.persona);
+        state.stats.conscience = clamp(state.stats.conscience + (delta.cheat ? -10 : 5));
+        state.stats.charm = clamp(state.stats.charm + (delta.cheat ? 5 : 1));
+        state.stats.luck = clamp(state.stats.luck + (crisis || state.exposed ? -8 : 4));
+
+        updateStatusBar();
+
+        document.getElementById('scene-container').style.display = 'none';
+        const fb = document.getElementById('feedback-box');
+        fb.style.display = 'block';
+        document.getElementById('feedback-text').innerHTML = resText;
+        document.getElementById('feedback-stats').innerHTML = `
+            <span class="stat-pill ${delta.cheat > 0 ? 'stat-down' : 'stat-up'}">派帽 +${delta.cheat}</span>
+            <span class="stat-pill ${delta.suspicion <= 0 ? 'stat-up' : 'stat-down'}">懷疑度 ${delta.suspicion >= 0 ? '+' : ''}${delta.suspicion}%</span>
+            <span class="stat-pill ${delta.lie >= 0 ? 'stat-up' : 'stat-down'}">圓謊 ${delta.lie >= 0 ? '+' : ''}${delta.lie}</span>
+            <span class="stat-pill ${delta.money >= 0 ? 'stat-up' : 'stat-down'}">金錢 ${delta.money >= 0 ? '+' : ''}${delta.money.toLocaleString()}</span>
+        `;
+
+        if (state.money <= 0 && state.loanUsed < 1) {
+            document.getElementById('rescue-box').style.display = 'block';
+            document.getElementById('btn-next-scene').style.display = 'none';
+        } else if (state.money <= 0) {
+            state.money = 0;
+            state.bankrupt = true;
+            state.logs.push("借貸後仍無力償還，正式破產。");
+            document.getElementById('feedback-text').innerHTML += " 💸 <strong>你已經破產！</strong>";
+        } else if (state.pendingBreakup) {
+            const label = state.relStatus === "結婚" ? "離婚" : "分手";
+            document.getElementById('btn-end-rel').innerText = label;
+            document.getElementById('breakup-box').style.display = 'block';
+            document.getElementById('btn-next-scene').style.display = 'none';
+        }
+    }
+
+    function rescueWithLoan() {
+        state.loanUsed = 1;
+        state.money += 10000;
+        state.suspicion = Math.min(100, state.suspicion + 12);
+        state.logs.push("資金見底時借財仔續命 +$10,000（結算追息扣分）。");
+        document.getElementById('rescue-box').style.display = 'none';
+        updateStatusBar();
+        if (state.pendingBreakup) document.getElementById('breakup-box').style.display = 'block';
+        else document.getElementById('btn-next-scene').style.display = 'block';
+    }
+
+    function declareBankrupt() {
+        state.money = 0;
+        state.bankrupt = true;
+        state.logs.push("拒絕借貸，正式破產結算。");
+        document.getElementById('rescue-box').style.display = 'none';
+        document.getElementById('btn-next-scene').style.display = 'block';
+        updateStatusBar();
+        showEnding();
+    }
+
+    function confirmRelationshipEnd() {
+        const isMarriage = state.relStatus === "結婚";
+        state.relStatus = isMarriage ? "已離婚" : "已分手";
+        state.lockedFamilySituation = pickFamilySituationForRel(state.relStatus);
+        state.suspicion = 0;
+        state.logs.push(`斷正後正式${isMarriage ? "離婚" : "分手"}。`);
+        state.pendingBreakup = false;
+        document.getElementById('breakup-box').style.display = 'none';
+        document.getElementById('btn-next-scene').style.display = 'block';
+        updateStatusBar();
+    }
+
+    function keepRelationship() {
+        state.logs.push(`斷正後死撐唔認，勉強維持「${state.relStatus}」。`);
+        state.pendingBreakup = false;
+        document.getElementById('breakup-box').style.display = 'none';
+        document.getElementById('btn-next-scene').style.display = 'block';
+        updateStatusBar();
+    }
+
+    function nextScene() {
+        if (state.bankrupt) return showEnding();
+
+        if (!state.isInterrogationScene && !state.interrogationTriggered && state.suspicion >= 75 && (state.relStatus === "拍拖" || state.relStatus === "結婚")) {
+            state.isInterrogationScene = true;
+            state.interrogationTriggered = true;
+            state.logs.push("懷疑度達 75%，觸發額外終極查崗幕。");
+            renderScene();
+            return;
+        }
+
+        if (state.isInterrogationScene) {
+            state.isInterrogationScene = false;
+        } else {
+            state.sceneIdx++;
+        }
+
+        if (state.sceneIdx >= SCENARIOS.length) showEnding();
+        else renderScene();
+    }
+
+    function openChatModal() {
+        const list = document.getElementById('chat-threads-list');
+        const keys = Object.keys(state.targets);
+        list.innerHTML = '';
+        if (!keys.length) {
+            list.innerHTML = '<div style="color:#a4b0be; font-size:0.9rem;">暫時未增加任何對象（上限 5 位）。</div>';
+        } else {
+            keys.forEach(name => {
+                const t = state.targets[name];
+                const thread = document.createElement('div');
+                thread.className = 'chat-thread';
+
+                const header = document.createElement('div');
+                header.style.cssText = 'color:#2ed573;font-weight:bold;font-size:0.86rem;';
+                header.textContent = `${name}（${t.app}）`;
+                thread.appendChild(header);
+
+                t.messages.forEach(m => {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'chat-bubble';
+                    bubble.innerHTML = `<strong>${escapeHtml(m.from)}：</strong>${escapeHtml(m.text)}`;
+                    thread.appendChild(bubble);
+                    if (m.seenOnly) {
+                        const seen = document.createElement('div');
+                        seen.className = 'chat-seen';
+                        seen.textContent = '已讀不回（心理壓力 +）';
+                        thread.appendChild(seen);
+                    }
+                });
+
+                const qWrap = document.createElement('div');
+                qWrap.className = 'quick-replies';
+                QUICK_CHAT_REPLIES.forEach(q => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-outline';
+                    btn.disabled = state.chatRepliedThisScene;
+                    btn.textContent = `${q.label} (${q.suspDelta > 0 ? '+' : ''}${q.suspDelta}%)`;
+                    btn.addEventListener('click', () => {
+                        if (state.chatRepliedThisScene) return;
+                        state.chatRepliedThisScene = true;
+                        t.messages.push({ from: '你', text: q.label });
+                        if (q.seenOnly) {
+                            t.messages.push({ from: name, text: '……', seenOnly: true });
+                        } else {
+                            t.messages.push({ from: name, text: q.reply });
+                        }
+                        state.suspicion = Math.max(0, Math.min(100, state.suspicion + q.suspDelta));
+                        updateStatusBar();
+                        openChatModal();
+                        showToast('本幕對話回覆已記錄');
+                    });
+                    qWrap.appendChild(btn);
+                });
+                thread.appendChild(qWrap);
+                list.appendChild(thread);
+            });
+        }
+        document.getElementById('chat-modal').classList.add('open');
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function closeChatModal(e) {
+        if (!e || e.target.id === 'chat-modal') document.getElementById('chat-modal').classList.remove('open');
+    }
+
+    function closePreviewModal(e) {
+        if (!e || e.target.id === 'preview-modal') document.getElementById('preview-modal').classList.remove('open');
+    }
+
+    function clamp(v) { return Math.max(10, Math.min(100, v)); }
+
+    function pickSongAndVerdict() {
+        if (state.loanUsed > 0) return { song: "《爛泥》— 許志安", verdict: "借財仔派帽一時爽，追數利息要你還。" };
+        if (state.bankrupt) return { song: "《陀飛輪》— 陳奕迅", verdict: "帽派得多，銀紙散得更快。" };
+        if (state.unredeemable) return { song: "《無賴》— 鄭中基", verdict: "公關全軍覆沒，社交圈子永世留名。" };
+        if (state.cheatCount >= 5) return { song: "《耿耿於懷》— 麥浚龍", verdict: "時間管理登峰造極，但真心早已唔見。" };
+        if (state.cheatCount === 0) return { song: "《我們都是這樣長大的》— 鄭秀文", verdict: "居然冇派過帽，算係香港奇蹟。" };
+        return { song: "《人來人往》— 陳奕迅", verdict: `由${state.startRelChoice === "隨機" ? "命運" : state.startRelChoice}走到「${state.relStatus}」，代價自己最清楚。` };
+    }
+
+    function showEnding() {
+        showScreen('screen-end');
+        document.getElementById('end-cert-type').innerText = state.gender === "男" ? "渣男證書" : "渣女證書";
+        document.getElementById('end-subtitle').innerText = `頒發予：${state.name}（${state.age}歲・${state.relStatus}）`;
+
+        const avg = (state.stats.lie + state.stats.control + state.stats.persona + state.stats.charm) / 4;
+        const loanPenalty = state.loanUsed > 0 ? 15 : 0;
+        const penalty = (state.bankrupt ? 30 : 0) + loanPenalty + (state.unredeemable ? 20 : (state.exposed ? 8 : 0));
+        const score = Math.max(0, Math.min(100, Math.round(avg * 0.72 + state.cheatCount * 5 - penalty)));
+        document.getElementById('end-score').innerText = `${score} 分`;
+
+        let title = "純情小綿羊";
+        if (state.loanUsed > 0 && state.bankrupt) title = "破產債仔派帽王";
+        else if (state.loanUsed > 0) title = "周身債時間管理師";
+        else if (state.bankrupt) title = "破產派帽窮鬼";
+        else if (state.unredeemable) title = "社死級冇得洗白傳說";
+        else if (state.cheatCount >= 5) title = "香港時間管理大師";
+        else if (state.cheatCount >= 2) title = "進階派帽練習生";
+        document.getElementById('end-title-name').innerText = title;
+        saveCollection(title, state.cheatCount);
+
+        const sv = pickSongAndVerdict();
+        document.getElementById('end-song').innerText = sv.song;
+        document.getElementById('end-verdict').innerText = sv.verdict;
+
+        const ul = document.getElementById('end-highlights');
+        ul.innerHTML = '';
+        state.logs.slice(-5).forEach(log => {
+            const li = document.createElement('li');
+            li.innerText = log;
+            ul.appendChild(li);
+        });
+        const summary = document.createElement('li');
+        summary.innerHTML = `<strong>終局：</strong>${state.age}歲｜${state.relStatus}｜派帽 <strong>${state.cheatCount}</strong> 次｜懷疑度 <strong>${state.suspicion}%</strong>｜餘額 <strong>$${state.money.toLocaleString()}</strong>${state.loanUsed ? "（有借財仔）" : ""}${state.bankrupt ? "（已破產）" : ""}`;
+        ul.appendChild(summary);
+
+        drawRadarChart();
+    }
+
+    function drawRadarChart() {
+        const canvas = document.getElementById('radarCanvas');
+        const ctx = canvas.getContext('2d');
+        const cx = canvas.width / 2, cy = canvas.height / 2 + 4, radius = 82;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const labels = ["圓謊能力", "控場能力", "人設維持", "避雷運氣", "魅力值", "良心值"];
+        const vals = [state.stats.lie, state.stats.control, state.stats.persona, state.stats.luck, state.stats.charm, state.stats.conscience];
+        const step = (Math.PI * 2) / 6;
+
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+        for (let l = 1; l <= 4; l++) {
+            const r = (radius / 4) * l;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const a = i * step - Math.PI / 2;
+                const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.closePath(); ctx.stroke();
+        }
+
+        ctx.fillStyle = "#f1f2f6"; ctx.font = "12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (let i = 0; i < 6; i++) {
+            const a = i * step - Math.PI / 2;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius); ctx.stroke();
+            ctx.fillText(labels[i], cx + Math.cos(a) * (radius + 26), cy + Math.sin(a) * (radius + 20));
+        }
+
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+            const a = i * step - Math.PI / 2;
+            const r = (vals[i] / 100) * radius;
+            const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = "rgba(46, 213, 115, 0.35)"; ctx.fill();
+        ctx.strokeStyle = "#2ed573"; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+        const chars = [...text];
+        let line = "", currY = y;
+        for (const ch of chars) {
+            const test = line + ch;
+            if (ctx.measureText(test).width > maxWidth && line) {
+                ctx.fillText(line, x, currY);
+                line = ch; currY += lineHeight;
+            } else { line = test; }
+        }
+        if (line) ctx.fillText(line, x, currY);
+        return currY + lineHeight;
+    }
+
+    function buildCertificateDataURL() {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = 760;
+        exportCanvas.height = 1040;
+        const ctx = exportCanvas.getContext('2d');
+
+        ctx.fillStyle = "#1b1612";
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+        ctx.strokeStyle = "#d4af37";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(24, 24, exportCanvas.width - 48, exportCanvas.height - 48);
+
+        ctx.fillStyle = "#2ed573"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(document.getElementById('end-cert-type').innerText, 380, 90);
+
+        ctx.fillStyle = "#f6e58d"; ctx.font = "bold 40px sans-serif";
+        ctx.fillText(document.getElementById('end-title-name').innerText, 380, 148);
+
+        ctx.fillStyle = "#d4af37"; ctx.font = "21px sans-serif";
+        ctx.fillText(document.getElementById('end-subtitle').innerText, 380, 192);
+
+        ctx.fillStyle = "#2ed573"; ctx.font = "bold 54px sans-serif";
+        ctx.fillText(document.getElementById('end-score').innerText, 380, 258);
+
+        ctx.drawImage(document.getElementById('radarCanvas'), 215, 285, 330, 295);
+
+        ctx.fillStyle = "#ffa502"; ctx.font = "bold 25px sans-serif";
+        ctx.fillText("🎵 " + document.getElementById('end-song').innerText, 380, 625);
+
+        ctx.fillStyle = "#f1f2f6"; ctx.font = "20px sans-serif";
+        ctx.fillText(`派帽次數：${state.cheatCount} 次｜懷疑度：${state.suspicion}%｜餘額：$${state.money.toLocaleString()}`, 380, 675);
+
+        ctx.textAlign = "left"; ctx.font = "19px sans-serif";
+        let y = 735;
+        state.logs.slice(-4).forEach(l => { y = drawWrappedText(ctx, `• ${l}`, 66, y, 628, 30) + 6; });
+
+        ctx.textAlign = "center"; ctx.fillStyle = "#ff6b81"; ctx.font = "bold 22px sans-serif";
+        ctx.fillText("遊戲只供參考，真係咁樣做耶穌都幫唔到你", 380, 965);
+
+        return exportCanvas.toDataURL("image/png");
+    }
+
+    function downloadCertificatePNG() {
+        const url = buildCertificateDataURL();
+        const isInApp = /FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(navigator.userAgent);
+        if (isInApp) {
+            document.getElementById('preview-img').src = url;
+            document.getElementById('preview-modal').classList.add('open');
+            return;
+        }
+        try {
+            const link = document.createElement('a');
+            link.download = `今日唔好再派帽_${state.name}_證書.png`;
+            link.href = url;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showToast("已開始下載 PNG 證書");
+        } catch {
+            document.getElementById('preview-img').src = url;
+            document.getElementById('preview-modal').classList.add('open');
+        }
+    }
+
+    function copyShareText() {
+        const text = `《今日唔好再派帽》${document.getElementById('end-title-name').innerText}（${document.getElementById('end-score').innerText}）｜派帽 ${state.cheatCount} 次｜BGM：${document.getElementById('end-song').innerText}｜遊戲只供參考，真係咁樣做耶穌都幫唔到你`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast("已複製分享文案")).catch(() => showToast("請手動選取分享"));
+        } else {
+            showToast("請手動選取分享");
+        }
+    }
+
+    function resetGame() {
+        state.family = null;
+        document.getElementById('random-preview').style.display = 'none';
+        document.getElementById('input-name').value = '';
+        showScreen('screen-start');
+    }
+
+    renderCollectionBanner();
+</script>
+</body>
+</html>
